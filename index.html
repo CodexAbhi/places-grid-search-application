@@ -305,6 +305,8 @@
             border: 1px solid #404040;
             border-radius: 6px;
             overflow-x: auto;
+            overflow-y: auto;
+            max-height: 600px;
         }
 
         table {
@@ -320,12 +322,19 @@
             color: #4a9eff;
             border-bottom: 2px solid #404040;
             white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 10;
         }
 
         td {
             padding: 10px 12px;
             border-bottom: 1px solid #333333;
             color: #e0e0e0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 250px;
         }
 
         tr:hover {
@@ -699,7 +708,8 @@
 
             const lines = csvText.trim().split('\n');
             const headers = parseCSVLine(lines[0]);
-            const rows = lines.slice(1).filter(line => line.trim());
+            const allRows = lines.slice(1).filter(line => line.trim());
+            const rows = allRows.slice(0, 60); // Show only first 60 results
 
             // Create table header
             const thead = document.getElementById('tableHead');
@@ -723,6 +733,9 @@
                 cells.forEach((cell, index) => {
                     const td = document.createElement('td');
                     const value = cell.replace(/^"|"$/g, ''); // Remove surrounding quotes
+                    
+                    // Add title attribute for full text on hover
+                    td.title = value;
                     
                     // Make google_maps_url clickable
                     if (headers[index] === 'google_maps_url' && value) {
@@ -748,8 +761,16 @@
             });
 
             // Update results count
-            document.getElementById('resultsCount').textContent = 
-                `Showing ${rows.length} result${rows.length !== 1 ? 's' : ''}`;
+            const totalResults = allRows.length;
+            const displayedResults = rows.length;
+            
+            if (totalResults > 60) {
+                document.getElementById('resultsCount').textContent = 
+                    `Showing ${displayedResults} of ${totalResults} results (download CSV for all results)`;
+            } else {
+                document.getElementById('resultsCount').textContent = 
+                    `Showing ${displayedResults} result${displayedResults !== 1 ? 's' : ''}`;
+            }
         }
 
         // Form submission
