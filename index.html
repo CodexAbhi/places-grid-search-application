@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Places Grid Search</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #ffffff;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #b0b0b0;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            flex: 1;
+            padding: 12px;
+            background-color: #2a2a2a;
+            border: 1px solid #404040;
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #4a9eff;
+        }
+
+        input:disabled,
+        select:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .unlock-btn {
+            background: none;
+            border: none;
+            color: #b0b0b0;
+            cursor: pointer;
+            padding: 8px;
+            transition: color 0.3s;
+        }
+
+        .unlock-btn:hover {
+            color: #4a9eff;
+        }
+
+        .unlock-btn svg {
+            width: 18px;
+            height: 18px;
+            display: block;
+        }
+
+        .multi-select {
+            position: relative;
+        }
+
+        .select-header {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background-color: #2a2a2a;
+            border: 1px solid #404040;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .select-header:hover {
+            border-color: #4a9eff;
+        }
+
+        .select-header.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .select-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background-color: #2a2a2a;
+            border: 1px solid #404040;
+            border-radius: 6px;
+            margin-top: 4px;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+
+        .select-dropdown.active {
+            display: block;
+        }
+
+        .select-category {
+            padding: 8px 12px;
+            font-weight: 600;
+            color: #4a9eff;
+            background-color: #1f1f1f;
+            border-bottom: 1px solid #404040;
+        }
+
+        .select-option {
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .select-option:hover {
+            background-color: #353535;
+        }
+
+        .select-option input[type="checkbox"] {
+            margin: 0;
+        }
+
+        button.submit-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #4a9eff;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+
+        button.submit-btn:hover {
+            background-color: #3a8eef;
+        }
+
+        button.submit-btn:disabled {
+            background-color: #404040;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #404040;
+            border-top: 3px solid #4a9eff;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .results-header h2 {
+            color: #ffffff;
+        }
+
+        .download-btn {
+            padding: 10px 20px;
+            background-color: #2ea043;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .download-btn:hover {
+            background-color: #238636;
+        }
+
+        .csv-preview {
+            background-color: #2a2a2a;
+            border: 1px solid #404040;
+            border-radius: 6px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .csv-preview pre {
+            margin: 0;
+            white-space: pre;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #e0e0e0;
+        }
+
+        .error {
+            background-color: #3a1a1a;
+            border: 1px solid #8a2a2a;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 20px;
+            color: #ff6b6b;
+            display: none;
+        }
+
+        .error.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Places Grid Search</h1>
+        
+        <form id="searchForm">
+            <div class="form-group">
+                <label for="city">City</label>
+                <input type="text" id="city" name="city" placeholder="Enter city name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="keyword">Keyword</label>
+                <input type="text" id="keyword" name="keyword" placeholder="Enter keyword" required>
+            </div>
+
+            <div class="form-group">
+                <label for="radiusMeters">Radius (meters)</label>
+                <div class="input-wrapper">
+                    <input type="number" id="radiusMeters" name="radiusMeters" value="3000" disabled>
+                    <button type="button" class="unlock-btn" data-field="radiusMeters">
+                        <svg fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="overlap">Overlap</label>
+                <div class="input-wrapper">
+                    <input type="number" id="overlap" name="overlap" value="0.6" step="0.1" min="0" max="1" disabled>
+                    <button type="button" class="unlock-btn" data-field="overlap">
+                        <svg fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Included Types</label>
+                <div class="input-wrapper">
+                    <div class="multi-select" id="includedTypesSelect">
+                        <div class="select-header disabled" id="selectHeader">
+                            <span id="selectedCount">1 selected</span>
+                        </div>
+                        <div class="select-dropdown" id="selectDropdown"></div>
+                    </div>
+                    <button type="button" class="unlock-btn" data-field="includedTypes">
+                        <svg fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="maxTiles">Max Tiles</label>
+                <div class="input-wrapper">
+                    <input type="number" id="maxTiles" name="maxTiles" value="150" disabled>
+                    <button type="button" class="unlock-btn" data-field="maxTiles">
+                        <svg fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">Search Places</button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Processing your request...</p>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="results" id="results">
+            <div class="results-header">
+                <h2>Results</h2>
+                <button class="download-btn" id="downloadBtn">Download CSV</button>
+            </div>
+            <div class="csv-preview">
+                <pre id="csvPreview"></pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Place types organized by category
+        const placeTypes = {
+            "Religious Places": [
+                "hindu_temple",
+                "mosque",
+                "church",
+                "synagogue",
+                "buddhist_temple"
+            ],
+            "Food & Drink": [
+                "restaurant",
+                "cafe",
+                "bar",
+                "bakery",
+                "meal_takeaway",
+                "meal_delivery"
+            ],
+            "Shopping": [
+                "shopping_mall",
+                "supermarket",
+                "convenience_store",
+                "clothing_store",
+                "electronics_store",
+                "book_store",
+                "jewelry_store"
+            ],
+            "Services": [
+                "bank",
+                "atm",
+                "hospital",
+                "pharmacy",
+                "doctor",
+                "dentist",
+                "veterinary_care",
+                "post_office"
+            ],
+            "Entertainment": [
+                "movie_theater",
+                "night_club",
+                "museum",
+                "art_gallery",
+                "amusement_park",
+                "zoo",
+                "aquarium"
+            ],
+            "Lodging": [
+                "lodging",
+                "hotel",
+                "campground",
+                "rv_park"
+            ],
+            "Transportation": [
+                "gas_station",
+                "parking",
+                "subway_station",
+                "train_station",
+                "bus_station",
+                "airport",
+                "taxi_stand"
+            ],
+            "Education": [
+                "school",
+                "university",
+                "library"
+            ],
+            "Recreation": [
+                "park",
+                "gym",
+                "spa",
+                "beauty_salon",
+                "hair_care",
+                "stadium"
+            ]
+        };
+
+        let selectedTypes = ["hindu_temple"];
+        let csvData = null;
+        let isMultiSelectUnlocked = false;
+
+        // Initialize multi-select dropdown
+        function initMultiSelect() {
+            const dropdown = document.getElementById('selectDropdown');
+            dropdown.innerHTML = '';
+
+            for (const [category, types] of Object.entries(placeTypes)) {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'select-category';
+                categoryDiv.textContent = category;
+                dropdown.appendChild(categoryDiv);
+
+                types.forEach(type => {
+                    const optionDiv = document.createElement('div');
+                    optionDiv.className = 'select-option';
+                    
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.value = type;
+                    checkbox.checked = selectedTypes.includes(type);
+                    checkbox.id = `type_${type}`;
+                    
+                    const label = document.createElement('label');
+                    label.htmlFor = `type_${type}`;
+                    label.textContent = type.replace(/_/g, ' ');
+                    label.style.cursor = 'pointer';
+                    label.style.flex = '1';
+                    
+                    checkbox.addEventListener('change', (e) => {
+                        if (e.target.checked) {
+                            selectedTypes.push(type);
+                        } else {
+                            selectedTypes = selectedTypes.filter(t => t !== type);
+                        }
+                        updateSelectedCount();
+                    });
+                    
+                    optionDiv.appendChild(checkbox);
+                    optionDiv.appendChild(label);
+                    dropdown.appendChild(optionDiv);
+                });
+            }
+        }
+
+        function updateSelectedCount() {
+            document.getElementById('selectedCount').textContent = 
+                `${selectedTypes.length} selected`;
+        }
+
+        // Toggle dropdown
+        document.getElementById('selectHeader').addEventListener('click', (e) => {
+            if (isMultiSelectUnlocked) {
+                document.getElementById('selectDropdown').classList.toggle('active');
+            }
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!document.getElementById('includedTypesSelect').contains(e.target)) {
+                document.getElementById('selectDropdown').classList.remove('active');
+            }
+        });
+
+        // Unlock button functionality
+        document.querySelectorAll('.unlock-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const field = e.currentTarget.dataset.field;
+                
+                if (field === 'includedTypes') {
+                    isMultiSelectUnlocked = !isMultiSelectUnlocked;
+                    const header = document.getElementById('selectHeader');
+                    if (isMultiSelectUnlocked) {
+                        header.classList.remove('disabled');
+                        e.currentTarget.innerHTML = `
+                            <svg fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 17c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6-9h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6h2c0-1.66 1.34-3 3-3s3 1.34 3 3v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm0 12H6V10h12v10z"/>
+                            </svg>
+                        `;
+                    } else {
+                        header.classList.add('disabled');
+                        document.getElementById('selectDropdown').classList.remove('active');
+                        e.currentTarget.innerHTML = `
+                            <svg fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
+                            </svg>
+                        `;
+                    }
+                } else {
+                    const input = document.getElementById(field);
+                    input.disabled = !input.disabled;
+                    
+                    if (input.disabled) {
+                        e.currentTarget.innerHTML = `
+                            <svg fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
+                            </svg>
+                        `;
+                    } else {
+                        e.currentTarget.innerHTML = `
+                            <svg fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 17c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6-9h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6h2c0-1.66 1.34-3 3-3s3 1.34 3 3v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm0 12H6V10h12v10z"/>
+                            </svg>
+                        `;
+                    }
+                }
+            });
+        });
+
+        // Form submission
+        document.getElementById('searchForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                city: document.getElementById('city').value,
+                keyword: document.getElementById('keyword').value,
+                radiusMeters: parseInt(document.getElementById('radiusMeters').value),
+                overlap: parseFloat(document.getElementById('overlap').value),
+                included_types: selectedTypes,
+                maxTiles: parseInt(document.getElementById('maxTiles').value)
+            };
+
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('results').classList.remove('active');
+            document.getElementById('error').classList.remove('active');
+
+            try {
+                const response = await fetch('http://localhost:8000/api/search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                csvData = await response.text();
+                
+                // Show preview (first 60 lines)
+                const lines = csvData.split('\n').slice(0, 60);
+                document.getElementById('csvPreview').textContent = lines.join('\n');
+                
+                document.getElementById('loading').classList.remove('active');
+                document.getElementById('results').classList.add('active');
+            } catch (error) {
+                document.getElementById('loading').classList.remove('active');
+                document.getElementById('error').textContent = `Error: ${error.message}`;
+                document.getElementById('error').classList.add('active');
+            }
+        });
+
+        // Download CSV
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            if (csvData) {
+                const blob = new Blob([csvData], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `places_${document.getElementById('city').value}_${document.getElementById('keyword').value}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            }
+        });
+
+        // Initialize
+        initMultiSelect();
+        updateSelectedCount();
+    </script>
+</body>
+</html>
