@@ -20,7 +20,7 @@
         }
 
         .container {
-            max-width: 800px;
+            max-width: 1200px;
             margin: 0 auto;
         }
 
@@ -30,8 +30,18 @@
             color: #ffffff;
         }
 
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
         .form-group {
             margin-bottom: 20px;
+        }
+
+        .form-group.half {
+            flex: 1;
         }
 
         label {
@@ -52,6 +62,7 @@
         input[type="number"],
         select {
             flex: 1;
+            width: 100%;
             padding: 12px;
             background-color: #2a2a2a;
             border: 1px solid #404040;
@@ -91,6 +102,50 @@
             width: 18px;
             height: 18px;
             display: block;
+        }
+
+        .advanced-section {
+            margin-bottom: 20px;
+        }
+
+        .advanced-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 15px;
+            background-color: #2a2a2a;
+            border: 1px solid #404040;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .advanced-header:hover {
+            background-color: #323232;
+        }
+
+        .advanced-title {
+            font-weight: 600;
+            color: #e0e0e0;
+        }
+
+        .expand-icon {
+            transition: transform 0.3s;
+        }
+
+        .expand-icon.expanded {
+            transform: rotate(180deg);
+        }
+
+        .advanced-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+
+        .advanced-content.expanded {
+            max-height: 600px;
+            padding-top: 15px;
         }
 
         .multi-select {
@@ -245,20 +300,49 @@
             background-color: #238636;
         }
 
-        .csv-preview {
+        .table-container {
             background-color: #2a2a2a;
             border: 1px solid #404040;
             border-radius: 6px;
-            padding: 20px;
             overflow-x: auto;
         }
 
-        .csv-preview pre {
-            margin: 0;
-            white-space: pre;
-            font-family: 'Courier New', monospace;
-            font-size: 12px;
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #1f1f1f;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #4a9eff;
+            border-bottom: 2px solid #404040;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #333333;
             color: #e0e0e0;
+        }
+
+        tr:hover {
+            background-color: #323232;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        td a {
+            color: #4a9eff;
+            text-decoration: none;
+        }
+
+        td a:hover {
+            text-decoration: underline;
         }
 
         .error {
@@ -274,6 +358,12 @@
         .error.active {
             display: block;
         }
+
+        .results-count {
+            margin-bottom: 15px;
+            color: #b0b0b0;
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
@@ -281,66 +371,79 @@
         <h1>Places Grid Search</h1>
         
         <form id="searchForm">
-            <div class="form-group">
-                <label for="city">City</label>
-                <input type="text" id="city" name="city" placeholder="Enter city name" required>
-            </div>
+            <div class="form-row">
+                <div class="form-group half">
+                    <label for="city">City</label>
+                    <input type="text" id="city" name="city" placeholder="Enter city name" required>
+                </div>
 
-            <div class="form-group">
-                <label for="keyword">Keyword</label>
-                <input type="text" id="keyword" name="keyword" placeholder="Enter keyword" required>
-            </div>
-
-            <div class="form-group">
-                <label for="radiusMeters">Radius (meters)</label>
-                <div class="input-wrapper">
-                    <input type="number" id="radiusMeters" name="radiusMeters" value="3000" disabled>
-                    <button type="button" class="unlock-btn" data-field="radiusMeters">
-                        <svg fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
-                        </svg>
-                    </button>
+                <div class="form-group half">
+                    <label for="keyword">Keyword</label>
+                    <input type="text" id="keyword" name="keyword" placeholder="Enter keyword" required>
                 </div>
             </div>
 
-            <div class="form-group">
-                <label for="overlap">Overlap</label>
-                <div class="input-wrapper">
-                    <input type="number" id="overlap" name="overlap" value="0.6" step="0.1" min="0" max="1" disabled>
-                    <button type="button" class="unlock-btn" data-field="overlap">
-                        <svg fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
-                        </svg>
-                    </button>
+            <div class="advanced-section">
+                <div class="advanced-header" id="advancedHeader">
+                    <span class="advanced-title">Advanced Options</span>
+                    <svg class="expand-icon" id="expandIcon" width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/>
+                    </svg>
                 </div>
-            </div>
 
-            <div class="form-group">
-                <label>Included Types</label>
-                <div class="input-wrapper">
-                    <div class="multi-select" id="includedTypesSelect">
-                        <div class="select-header disabled" id="selectHeader">
-                            <span id="selectedCount">1 selected</span>
+                <div class="advanced-content" id="advancedContent">
+                    <div class="form-group">
+                        <label for="radiusMeters">Radius (meters)</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="radiusMeters" name="radiusMeters" value="3000" disabled>
+                            <button type="button" class="unlock-btn" data-field="radiusMeters">
+                                <svg fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
+                                </svg>
+                            </button>
                         </div>
-                        <div class="select-dropdown" id="selectDropdown"></div>
                     </div>
-                    <button type="button" class="unlock-btn" data-field="includedTypes">
-                        <svg fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
-                        </svg>
-                    </button>
-                </div>
-            </div>
 
-            <div class="form-group">
-                <label for="maxTiles">Max Tiles</label>
-                <div class="input-wrapper">
-                    <input type="number" id="maxTiles" name="maxTiles" value="150" disabled>
-                    <button type="button" class="unlock-btn" data-field="maxTiles">
-                        <svg fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
-                        </svg>
-                    </button>
+                    <div class="form-group">
+                        <label for="overlap">Overlap</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="overlap" name="overlap" value="0.6" step="0.1" min="0" max="1" disabled>
+                            <button type="button" class="unlock-btn" data-field="overlap">
+                                <svg fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Included Types</label>
+                        <div class="input-wrapper">
+                            <div class="multi-select" id="includedTypesSelect">
+                                <div class="select-header disabled" id="selectHeader">
+                                    <span id="selectedCount">1 selected</span>
+                                </div>
+                                <div class="select-dropdown" id="selectDropdown"></div>
+                            </div>
+                            <button type="button" class="unlock-btn" data-field="includedTypes">
+                                <svg fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="maxTiles">Max Tiles</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="maxTiles" name="maxTiles" value="150" disabled>
+                            <button type="button" class="unlock-btn" data-field="maxTiles">
+                                <svg fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -359,8 +462,12 @@
                 <h2>Results</h2>
                 <button class="download-btn" id="downloadBtn">Download CSV</button>
             </div>
-            <div class="csv-preview">
-                <pre id="csvPreview"></pre>
+            <div class="results-count" id="resultsCount"></div>
+            <div class="table-container">
+                <table id="resultsTable">
+                    <thead id="tableHead"></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
             </div>
         </div>
     </div>
@@ -444,6 +551,15 @@
         let selectedTypes = ["hindu_temple"];
         let csvData = null;
         let isMultiSelectUnlocked = false;
+
+        // Advanced options toggle
+        document.getElementById('advancedHeader').addEventListener('click', () => {
+            const content = document.getElementById('advancedContent');
+            const icon = document.getElementById('expandIcon');
+            
+            content.classList.toggle('expanded');
+            icon.classList.toggle('expanded');
+        });
 
         // Initialize multi-select dropdown
         function initMultiSelect() {
@@ -552,6 +668,65 @@
             });
         });
 
+        // Parse CSV and render table
+        function renderTable(csvText) {
+            const lines = csvText.trim().split('\n');
+            const headers = lines[0].split(',');
+            const rows = lines.slice(1);
+
+            // Create table header
+            const thead = document.getElementById('tableHead');
+            thead.innerHTML = '';
+            const headerRow = document.createElement('tr');
+            headers.forEach(header => {
+                const th = document.createElement('th');
+                th.textContent = header.trim();
+                headerRow.appendChild(th);
+            });
+            thead.appendChild(headerRow);
+
+            // Create table body
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            rows.forEach(row => {
+                if (!row.trim()) return;
+                
+                const tr = document.createElement('tr');
+                const cells = row.split(',');
+                
+                cells.forEach((cell, index) => {
+                    const td = document.createElement('td');
+                    const value = cell.trim();
+                    
+                    // Make google_maps_url clickable
+                    if (headers[index].trim() === 'google_maps_url' && value) {
+                        const link = document.createElement('a');
+                        link.href = value;
+                        link.target = '_blank';
+                        link.textContent = 'View on Maps';
+                        td.appendChild(link);
+                    } else if (headers[index].trim() === 'website' && value) {
+                        const link = document.createElement('a');
+                        link.href = value;
+                        link.target = '_blank';
+                        link.textContent = 'Website';
+                        td.appendChild(link);
+                    } else {
+                        td.textContent = value || '-';
+                    }
+                    
+                    tr.appendChild(td);
+                });
+                
+                tbody.appendChild(tr);
+            });
+
+            // Update results count
+            document.getElementById('resultsCount').textContent = 
+                `Showing ${rows.length} result${rows.length !== 1 ? 's' : ''}`;
+        }
+
         // Form submission
         document.getElementById('searchForm').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -584,9 +759,8 @@
 
                 csvData = await response.text();
                 
-                // Show preview (first 60 lines)
-                const lines = csvData.split('\n').slice(0, 60);
-                document.getElementById('csvPreview').textContent = lines.join('\n');
+                // Render table
+                renderTable(csvData);
                 
                 document.getElementById('loading').classList.remove('active');
                 document.getElementById('results').classList.add('active');
