@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 import httpx
 import os
@@ -69,6 +70,10 @@ async def search_places(request: PlacesRequest):
 
 @app.get("/")
 async def root():
+    return FileResponse("index.html")
+
+@app.get("/health")
+async def health():
     return {"message": "Places Grid API is running"}
 
 if __name__ == "__main__":
